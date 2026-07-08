@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SplitEase — Expense Splitter</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;}
+
+    /* NAV */
+    nav{background:#1e293b;border-bottom:1px solid #334155;padding:14px 28px;display:flex;justify-content:space-between;align-items:center;}
+    .logo{font-size:20px;font-weight:800;color:#38bdf8;}
+    .nav-tabs{display:flex;gap:4px;}
+    .tab{padding:7px 16px;border-radius:7px;border:none;background:transparent;color:#94a3b8;font-size:13px;cursor:pointer;font-weight:500;transition:all 0.2s;}
+    .tab.active{background:#38bdf8;color:#0f172a;font-weight:700;}
+
+    /* LAYOUT */
+    .container{max-width:960px;margin:0 auto;padding:28px 20px;}
+    .page{display:none;}
+    .page.active{display:block;}
+
+    /* CARDS */
+    .card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:24px;margin-bottom:18px;}
+    .card h2{font-size:16px;font-weight:700;margin-bottom:18px;color:#e2e8f0;}
+
+    /* FORM ELEMENTS */
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+    .form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px;}
+    label{font-size:12px;color:#94a3b8;font-weight:600;display:block;margin-bottom:6px;}
+    input,select{width:100%;background:#0f172a;border:1px solid #334155;border-radius:8px;padding:9px 12px;color:#e2e8f0;font-size:14px;outline:none;}
+    input:focus,select:focus{border-color:#38bdf8;}
+    .btn{padding:9px 20px;border-radius:8px;border:none;font-weight:700;font-size:13px;cursor:pointer;transition:all 0.2s;}
+    .btn-primary{background:#38bdf8;color:#0f172a;}
+    .btn-primary:hover{opacity:0.85;}
+    .btn-danger{background:rgba(248,113,113,0.1);color:#f87171;border:1px solid rgba(248,113,113,0.2);}
+    .btn-danger:hover{background:rgba(248,113,113,0.2);}
+    .btn-success{background:rgba(74,222,128,0.1);color:#4ade80;border:1px solid rgba(74,222,128,0.2);}
+
+    /* STATS ROW */
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px;}
+    .stat{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:18px;text-align:center;}
+    .stat .num{font-size:28px;font-weight:800;margin-bottom:4px;}
+    .stat .lbl{font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:1px;}
+
+    /* MEMBER PILLS */
+    .member-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+    .member-pill{display:flex;align-items:center;gap:8px;background:#0f172a;border:1px solid #334155;border-radius:8px;padding:6px 12px;font-size:13px;}
+    .member-pill .avatar{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#0f172a;}
+    .remove-btn{background:none;border:none;color:#64748b;cursor:pointer;font-size:16px;line-height:1;}
+    .remove-btn:hover{color:#f87171;}
+
+    /* EXPENSE LIST */
+    .expense-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #334155;}
+    .expense-item:last-child{border-bottom:none;}
+    .exp-left{display:flex;align-items:center;gap:12px;}
+    .exp-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+    .exp-title{font-size:14px;font-weight:600;}
+    .exp-meta{font-size:12px;color:#64748b;margin-top:2px;}
+    .exp-amount{font-size:16px;font-weight:800;color:#38bdf8;}
+
+    /* SETTLEMENT */
+    .settlement-item{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#0f172a;border-radius:10px;margin-bottom:8px;}
+    .settle-text{font-size:14px;}
+    .settle-amount{font-size:15px;font-weight:700;color:#fbbf24;}
+    .settled{opacity:0.4;text-decoration:line-through;}
+
+    /* BALANCE TABLE */
+    .balance-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #334155;}
+    .balance-row:last-child{border-bottom:none;}
+    .bal-name{font-size:14px;font-weight:500;}
+    .bal-paid{font-size:13px;color:#94a3b8;}
+    .bal-amount{font-size:15px;font-weight:700;}
+    .positive{color:#4ade80;}
+    .negative{color:#f87171;}
+    .neutral{color:#94a3b8;}
+
+    /* CATEGORY BADGE */
+    .cat-badge{font-size:11px;padding:2px 8px;border-radius:5px;font-weight:600;}
+    .cat-food{background:rgba(251,191,36,0.1);color:#fbbf24;}
+    .cat-travel{background:rgba(56,189,248,0.1);color:#38bdf8;}
+    .cat-shopping{background:rgba(167,139,250,0.1);color:#a78bfa;}
+    .cat-entertainment{background:rgba(74,222,128,0.1);color:#4ade80;}
+    .cat-other{background:rgba(148,163,184,0.1);color:#94a3b8;}
+
+    .empty-state{text-align:center;padding:48px;color:#64748b;}
+    .empty-state .emoji{font-size:40px;margin-bottom:12px;}
+
+    .checkbox-group{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
+    .check-pill{display:flex;align-items:center;gap:6px;background:#0f172a;border:1px solid #334155;border-radius:6px;padding:5px 12px;cursor:pointer;font-size:13px;transition:all 0.2s;}
+    .check-pill input{width:auto;background:none;border:none;accent-color:#38bdf8;}
+    .check-pill:hover{border-color:#38bdf8;}
+
+    @media(max-width:600px){.stats{grid-template-columns:1fr;}.form-row,.form-row-3{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+<nav>
+  <div class="logo">💸 SplitEase</div>
+  <div class="nav-tabs">
+    <button class="tab active" onclick="showPage('dashboard',this)">Dashboard</button>
+    <button class="tab" onclick="showPage('members',this)">Members</button>
+    <button class="tab" onclick="showPage('expenses',this)">Expenses</button>
+    <button class="tab" onclick="showPage('settle',this)">Settle Up</button>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="stats">
+      <div class="stat"><div class="num" id="stat-total" style="color:#38bdf8">₹0</div><div class="lbl">Total Spent</div></div>
+      <div class="stat"><div class="num" id="stat-members" style="color:#a78bfa">0</div><div class="lbl">Members</div></div>
+      <div class="stat"><div class="num" id="stat-expenses" style="color:#fbbf24">0</div><div class="lbl">Expenses</div></div>
+    </div>
+    <div class="card">
+      <h2>📊 Balance Summary</h2>
+      <div id="balance-list"><div class="empty-state"><div class="emoji">👥</div>Add members to get started</div></div>
+    </div>
+    <div class="card">
+      <h2>🕐 Recent Expenses</h2>
+      <div id="recent-expenses"><div class="empty-state"><div class="emoji">💰</div>No expenses yet</div></div>
+    </div>
+  </div>
+
+  <!-- MEMBERS -->
+  <div class="page" id="page-members">
+    <div class="card">
+      <h2>👥 Group Members</h2>
+      <div class="member-list" id="member-list"></div>
+      <div class="form-row">
+        <div><label>Name</label><input id="member-name" placeholder="e.g. Kalish"/></div>
+        <div><label>Email (optional)</label><input id="member-email" placeholder="kalish@email.com"/></div>
+      </div>
+      <button class="btn btn-primary" onclick="addMember()">+ Add Member</button>
+    </div>
+  </div>
+
+  <!-- EXPENSES -->
+  <div class="page" id="page-expenses">
+    <div class="card">
+      <h2>➕ Add Expense</h2>
+      <div class="form-row">
+        <div><label>Description</label><input id="exp-desc" placeholder="e.g. Dinner at Pizza Hut"/></div>
+        <div><label>Amount (₹)</label><input id="exp-amount" type="number" placeholder="500"/></div>
+      </div>
+      <div class="form-row">
+        <div><label>Paid By</label><select id="exp-paidby"></select></div>
+        <div><label>Category</label>
+          <select id="exp-cat">
+            <option value="food">🍔 Food</option>
+            <option value="travel">✈️ Travel</option>
+            <option value="shopping">🛍️ Shopping</option>
+            <option value="entertainment">🎬 Entertainment</option>
+            <option value="other">📦 Other</option>
+          </select>
+        </div>
+      </div>
+      <div><label>Split Between</label><div class="checkbox-group" id="split-members"></div></div>
+      <br/>
+      <button class="btn btn-primary" onclick="addExpense()" style="width:100%">Add Expense</button>
+    </div>
+    <div class="card">
+      <h2>📋 All Expenses</h2>
+      <div id="expense-list"><div class="empty-state"><div class="emoji">🧾</div>No expenses added yet</div></div>
+    </div>
+  </div>
+
+  <!-- SETTLE UP -->
+  <div class="page" id="page-settle">
+    <div class="card">
+      <h2>🤝 Settlements</h2>
+      <p style="font-size:13px;color:#64748b;margin-bottom:16px;">Minimum transactions needed to settle all debts</p>
+      <div id="settlement-list"><div class="empty-state"><div class="emoji">✅</div>No settlements needed</div></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── State ────────────────────────────────────────────────────────
+const COLORS = ['#38bdf8','#a78bfa','#4ade80','#fbbf24','#f87171','#fb923c','#e879f9'];
+const CAT_ICONS = { food:'🍔', travel:'✈️', shopping:'🛍️', entertainment:'🎬', other:'📦' };
+
+class SplitEaseApp {
+  constructor() {
+    this.members = JSON.parse(localStorage.getItem('se_members') || '[]');
+    this.expenses = JSON.parse(localStorage.getItem('se_expenses') || '[]');
+    if (!this.members.length) this._loadDemo();
+    this.render();
+  }
+
+  _loadDemo() {
+    this.members = [
+      { id: 1, name: 'Kalish', email: '' },
+      { id: 2, name: 'Jai', email: '' },
+      { id: 3, name: 'Priya', email: '' },
+    ];
+    this.expenses = [
+      { id:1, desc:'Hotel Booking', amount:3600, paidBy:1, category:'travel', splitBetween:[1,2,3], date:'2026-06-28' },
+      { id:2, desc:'Dinner at Barbeque Nation', amount:1800, paidBy:2, category:'food', splitBetween:[1,2,3], date:'2026-06-29' },
+      { id:3, desc:'Movie Tickets', amount:900, paidBy:3, category:'entertainment', splitBetween:[1,2,3], date:'2026-06-30' },
+      { id:4, desc:'Cab Rides', amount:450, paidBy:1, category:'travel', splitBetween:[1,2], date:'2026-07-01' },
+    ];
+    this._save();
+  }
+
+  _save() {
+    localStorage.setItem('se_members', JSON.stringify(this.members));
+    localStorage.setItem('se_expenses', JSON.stringify(this.expenses));
+  }
+
+  getMemberById(id) { return this.members.find(m => m.id === id); }
+
+  getColor(idx) { return COLORS[idx % COLORS.length]; }
+
+  // ── Core calculations ──
+  calculateBalances() {
+    const balances = {};
+    this.members.forEach(m => { balances[m.id] = { paid: 0, owed: 0 }; });
+
+    this.expenses.forEach(exp => {
+      const share = exp.amount / exp.splitBetween.length;
+      balances[exp.paidBy].paid += exp.amount;
+      exp.splitBetween.forEach(mid => { balances[mid].owed += share; });
+    });
+
+    return this.members.map((m, i) => ({
+      ...m,
+      paid: balances[m.id].paid,
+      owed: balances[m.id].owed,
+      net: balances[m.id].paid - balances[m.id].owed,
+      color: this.getColor(i)
+    }));
+  }
+
+  calculateSettlements() {
+    const balances = this.calculateBalances();
+    const creditors = balances.filter(b => b.net > 0.01).sort((a,b) => b.net - a.net);
+    const debtors = balances.filter(b => b.net < -0.01).sort((a,b) => a.net - b.net);
+    const settlements = [];
+
+    const c = creditors.map(x => ({...x}));
+    const d = debtors.map(x => ({...x}));
+    let ci = 0, di = 0;
+
+    while (ci < c.length && di < d.length) {
+      const amount = Math.min(c[ci].net, -d[di].net);
+      settlements.push({ from: d[di].name, to: c[ci].name, amount: Math.round(amount) });
+      c[ci].net -= amount;
+      d[di].net += amount;
+      if (Math.abs(c[ci].net) < 0.01) ci++;
+      if (Math.abs(d[di].net) < 0.01) di++;
+    }
+    return settlements;
+  }
+
+  // ── Actions ──
+  addMember(name, email) {
+    if (!name.trim()) return;
+    this.members.push({ id: Date.now(), name: name.trim(), email: email.trim() });
+    this._save(); this.render();
+  }
+
+  removeMember(id) {
+    this.members = this.members.filter(m => m.id !== id);
+    this.expenses = this.expenses.filter(e => e.paidBy !== id);
+    this._save(); this.render();
+  }
+
+  addExpense(desc, amount, paidBy, category, splitBetween) {
+    if (!desc || !amount || !paidBy || !splitBetween.length) return false;
+    this.expenses.push({
+      id: Date.now(), desc, amount: parseFloat(amount),
+      paidBy: parseInt(paidBy), category,
+      splitBetween: splitBetween.map(Number),
+      date: new Date().toISOString().split('T')[0]
+    });
+    this._save(); this.render();
+    return true;
+  }
+
+  removeExpense(id) {
+    this.expenses = this.expenses.filter(e => e.id !== id);
+    this._save(); this.render();
+  }
+
+  // ── Render ──
+  render() {
+    this.renderStats();
+    this.renderMembers();
+    this.renderExpenses();
+    this.renderBalances();
+    this.renderSettlements();
+    this.renderMemberSelects();
+  }
+
+  renderStats() {
+    const total = this.expenses.reduce((s, e) => s + e.amount, 0);
+    document.getElementById('stat-total').textContent = '₹' + total.toLocaleString('en-IN');
+    document.getElementById('stat-members').textContent = this.members.length;
+    document.getElementById('stat-expenses').textContent = this.expenses.length;
+  }
+
+  renderMembers() {
+    const el = document.getElementById('member-list');
+    if (!this.members.length) { el.innerHTML = '<p style="color:#64748b;font-size:13px">No members yet</p>'; return; }
+    el.innerHTML = this.members.map((m, i) => `
+      <div class="member-pill">
+        <div class="avatar" style="background:${this.getColor(i)}">${m.name[0].toUpperCase()}</div>
+        <span>${m.name}</span>
+        <button class="remove-btn" onclick="app.removeMember(${m.id})">×</button>
+      </div>`).join('');
+  }
+
+  renderExpenses() {
+    const el = document.getElementById('expense-list');
+    if (!this.expenses.length) { el.innerHTML = '<div class="empty-state"><div class="emoji">🧾</div>No expenses added yet</div>'; return; }
+    el.innerHTML = [...this.expenses].reverse().map(e => {
+      const payer = this.getMemberById(e.paidBy);
+      const splitNames = e.splitBetween.map(id => this.getMemberById(id)?.name).filter(Boolean).join(', ');
+      return `<div class="expense-item">
+        <div class="exp-left">
+          <div class="exp-icon" style="background:rgba(56,189,248,0.1)">${CAT_ICONS[e.category]}</div>
+          <div>
+            <div class="exp-title">${e.desc} <span class="cat-badge cat-${e.category}">${e.category}</span></div>
+            <div class="exp-meta">Paid by ${payer?.name || '?'} · Split: ${splitNames}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="exp-amount">₹${e.amount.toLocaleString('en-IN')}</div>
+          <button class="btn btn-danger" style="padding:5px 10px;font-size:11px" onclick="app.removeExpense(${e.id})">✕</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    const recent = document.getElementById('recent-expenses');
+    recent.innerHTML = [...this.expenses].reverse().slice(0, 3).map(e => {
+      const payer = this.getMemberById(e.paidBy);
+      return `<div class="expense-item">
+        <div class="exp-left">
+          <div class="exp-icon" style="background:rgba(56,189,248,0.1)">${CAT_ICONS[e.category]}</div>
+          <div><div class="exp-title">${e.desc}</div><div class="exp-meta">${payer?.name || '?'} · ${e.date}</div></div>
+        </div>
+        <div class="exp-amount">₹${e.amount.toLocaleString('en-IN')}</div>
+      </div>`;
+    }).join('') || '<div class="empty-state"><div class="emoji">💰</div>No expenses yet</div>';
+  }
+
+  renderBalances() {
+    const el = document.getElementById('balance-list');
+    const balances = this.calculateBalances();
+    if (!balances.length) { el.innerHTML = '<div class="empty-state"><div class="emoji">👥</div>Add members to get started</div>'; return; }
+    el.innerHTML = balances.map(b => `
+      <div class="balance-row">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar" style="background:${b.color};width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#0f172a">${b.name[0]}</div>
+          <div><div class="bal-name">${b.name}</div><div class="bal-paid">Paid ₹${b.paid.toLocaleString('en-IN')} · Owes ₹${b.owed.toFixed(0)}</div></div>
+        </div>
+        <div class="bal-amount ${b.net > 0 ? 'positive' : b.net < 0 ? 'negative' : 'neutral'}">
+          ${b.net > 0 ? '+' : ''}₹${b.net.toFixed(0)}
+        </div>
+      </div>`).join('');
+  }
+
+  renderSettlements() {
+    const el = document.getElementById('settlement-list');
+    const settlements = this.calculateSettlements();
+    if (!settlements.length) { el.innerHTML = '<div class="empty-state"><div class="emoji">✅</div>All settled up!</div>'; return; }
+    el.innerHTML = settlements.map((s, i) => `
+      <div class="settlement-item" id="settle-${i}">
+        <div class="settle-text">
+          <strong>${s.from}</strong> → pays → <strong>${s.to}</strong>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="settle-amount">₹${s.amount.toLocaleString('en-IN')}</span>
+          <button class="btn btn-success" style="padding:5px 12px;font-size:12px" onclick="markSettled(${i})">Mark Paid</button>
+        </div>
+      </div>`).join('');
+  }
+
+  renderMemberSelects() {
+    const paidBy = document.getElementById('exp-paidby');
+    const splitGroup = document.getElementById('split-members');
+    if (!paidBy || !splitGroup) return;
+    paidBy.innerHTML = this.members.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+    splitGroup.innerHTML = this.members.map((m, i) => `
+      <label class="check-pill">
+        <input type="checkbox" value="${m.id}" checked/>
+        <div style="width:18px;height:18px;border-radius:50%;background:${this.getColor(i)};display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#0f172a">${m.name[0]}</div>
+        ${m.name}
+      </label>`).join('');
+  }
+}
+
+// ── Init ──────────────────────────────────────────────────────────
+const app = new SplitEaseApp();
+
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function addMember() {
+  const name = document.getElementById('member-name').value;
+  const email = document.getElementById('member-email').value;
+  app.addMember(name, email);
+  document.getElementById('member-name').value = '';
+  document.getElementById('member-email').value = '';
+}
+
+function addExpense() {
+  const desc = document.getElementById('exp-desc').value.trim();
+  const amount = document.getElementById('exp-amount').value;
+  const paidBy = document.getElementById('exp-paidby').value;
+  const category = document.getElementById('exp-cat').value;
+  const splitBetween = [...document.querySelectorAll('#split-members input:checked')].map(c => c.value);
+  if (app.addExpense(desc, amount, paidBy, category, splitBetween)) {
+    document.getElementById('exp-desc').value = '';
+    document.getElementById('exp-amount').value = '';
+  } else {
+    alert('Please fill all fields and select at least one member to split with.');
+  }
+}
+
+function markSettled(i) {
+  const el = document.getElementById('settle-' + i);
+  if (el) el.classList.add('settled');
+}
+</script>
+</body>
+</html>
